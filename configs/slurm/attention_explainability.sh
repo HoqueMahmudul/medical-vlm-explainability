@@ -1,27 +1,27 @@
 #!/bin/bash
 #SBATCH --job-name=attn-explain
-#SBATCH --account=bfxe-delta-gpu
+#SBATCH --account=YOUR_ACCOUNT
 #SBATCH --partition=gpuA100x4
 #SBATCH --nodes=1
 #SBATCH --gpus-per-node=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
 #SBATCH --time=02:00:00
-#SBATCH --output=/projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs/attn_explain_%j.out
-#SBATCH --error=/projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs/attn_explain_%j.err
+#SBATCH --output=/path/to/medical-vlm-explainability/results/attn_explainability_logs/attn_explain_%j.out
+#SBATCH --error=/path/to/medical-vlm-explainability/results/attn_explainability_logs/attn_explain_%j.err
 
 module load miniforge3-python
 eval "$(conda shell.bash hook)"
-conda activate /projects/bfxe/mhoque/envs/vlm_med
+conda activate /path/to/envs/vlm_med
 
-export HF_HOME=/work/nvme/bfxe/mhoque/hf_cache
-export TRANSFORMERS_CACHE=/work/nvme/bfxe/mhoque/hf_cache
+export HF_HOME=/path/to/hf_cache
+export TRANSFORMERS_CACHE=/path/to/hf_cache
 export HF_HUB_OFFLINE=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-mkdir -p /projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs
+mkdir -p /path/to/medical-vlm-explainability/results/attn_explainability_logs
 
-cd /projects/bfxe/mhoque/imageclefmed2026/scripts
+cd /path/to/medical-vlm-explainability/scripts
 
 # Per ImageCLEF hand-off: VARIANT (qlora|qdora) controls adapter path AND output namespace.
 # QLoRA = primary CLEF submission. QDoRA = comparison run for the paper.
@@ -67,8 +67,8 @@ echo "Attention explainability complete: variant=${VARIANT:-qlora} model=${MODEL
 # so we duplicate the logs into the variant subdir at the end of the job.
 # The unified location keeps the historical archive; the per-variant copy makes
 # it easy to find the log for a specific variant + split.
-SHARED_LOG_DIR=/projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs
-VARIANT_LOG_DIR=/projects/bfxe/mhoque/imageclefmed2026/results/explainability/${MODEL_SIZE:-0.5b}/logs/${VARIANT:-qlora}
+SHARED_LOG_DIR=/path/to/medical-vlm-explainability/results/attn_explainability_logs
+VARIANT_LOG_DIR=/path/to/medical-vlm-explainability/results/explainability/${MODEL_SIZE:-0.5b}/logs/${VARIANT:-qlora}
 mkdir -p "$VARIANT_LOG_DIR"
 SHARED_OUT="$SHARED_LOG_DIR/attn_explain_${SLURM_JOB_ID}.out"
 SHARED_ERR="$SHARED_LOG_DIR/attn_explain_${SLURM_JOB_ID}.err"

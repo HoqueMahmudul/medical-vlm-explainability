@@ -1,14 +1,14 @@
 #!/bin/bash
 #SBATCH --job-name=analyze-72b
-#SBATCH --account=bfxe-delta-gpu
+#SBATCH --account=YOUR_ACCOUNT
 #SBATCH --partition=gpuA100x4
 #SBATCH --nodes=1
 #SBATCH --gpus-per-node=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
 #SBATCH --time=02:00:00
-#SBATCH --output=/projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs/analyze_72b_%j.out
-#SBATCH --error=/projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs/analyze_72b_%j.err
+#SBATCH --output=/path/to/medical-vlm-explainability/results/attn_explainability_logs/analyze_72b_%j.out
+#SBATCH --error=/path/to/medical-vlm-explainability/results/attn_explainability_logs/analyze_72b_%j.err
 
 # ---------------------------------------------------------------------------
 # Phase 1 explainability ANALYSIS (CPU-only) for 72B, both variants.
@@ -30,14 +30,14 @@
 
 module load miniforge3-python
 eval "$(conda shell.bash hook)"
-conda activate /projects/bfxe/mhoque/envs/vlm_med
+conda activate /path/to/envs/vlm_med
 
-export HF_HOME=/work/nvme/bfxe/mhoque/hf_cache
-export TRANSFORMERS_CACHE=/work/nvme/bfxe/mhoque/hf_cache
+export HF_HOME=/path/to/hf_cache
+export TRANSFORMERS_CACHE=/path/to/hf_cache
 export HF_HUB_OFFLINE=1
 
-mkdir -p /projects/bfxe/mhoque/imageclefmed2026/results/attn_explainability_logs
-cd /projects/bfxe/mhoque/imageclefmed2026/scripts
+mkdir -p /path/to/medical-vlm-explainability/results/attn_explainability_logs
+cd /path/to/medical-vlm-explainability/scripts
 
 set -e  # stop on first error so we don't silently half-finish
 

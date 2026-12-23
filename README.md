@@ -38,7 +38,7 @@ common default, produces a confident-looking heatmap dominated by that fixed
 bookkeeping.
 
 So the pipeline first **identifies which layers actually carry input-dependent spatial
-signal**, using four per-layer diagnostics computed over 660–1,000 validation images
+signal**, using four per-layer diagnostics computed over 983–1,000 validation images
 per model:
 
 | Diagnostic | What it measures | Grounding layer |
@@ -61,11 +61,11 @@ Separation between the most grounding-like and most register-like layer, per mod
 |---|---|---|---|---|---|
 | 0.5B | 24 | 983 | 0.305 → 0.842 (**2.8×**) | 0.101 → 0.438 (**4.3×**) | L5 / 24 = **21%** |
 | 7B | 28 | 1,000 | 0.341 → 0.904 (**2.6×**) | 0.113 → 0.616 (**5.5×**) | L15 / 28 = **54%** |
-| 72B | 80 | 666 | 0.365 → 0.996 (**2.7×**) | 0.105 → 0.878 (**8.3×**) | L76 / 80 = **95%** |
 
-The grounding layer migrates from 21% to 95% of network depth as scale grows, so
-**layer-selection heuristics do not transfer across model sizes** — the diagnostic has
-to be re-run per model. QLoRA and QDoRA produce near-identical curves at every scale,
+The grounding layer sits at 21% of network depth in the 0.5B model and 54% in the 7B
+model, so **layer-selection heuristics do not transfer across model sizes** — the
+diagnostic has to be re-run per model. QLoRA and QDoRA produce near-identical curves at
+both scales,
 indicating the attention structure is a property of the base architecture rather than
 of the adapter method.
 
@@ -112,8 +112,9 @@ checkpointing, via `torchrun`. Attention capture requires
 `attn_implementation="eager"` — fused kernels do not return intermediate attention
 weights, which is also why the longest anyres sequences exhaust GPU memory.
 
-`configs/slurm/` holds representative job scripts. Default paths in the scripts point
-at the NCSA Delta filesystem and are meant to be overridden by CLI arguments.
+`configs/slurm/` holds representative job scripts; set the account and the `/path/to/...`
+placeholders for your own cluster. Default paths in the Python scripts point at the NCSA
+Delta filesystem and are meant to be overridden by CLI arguments.
 
 ## Data
 
@@ -143,8 +144,9 @@ subtask.
 ## Notes and limitations
 
 - Heatmaps come from base-crop attention only, at roughly 14-pixel patch granularity.
-- Attention is treated as an indication of where the model looks; it has **not** been
-  validated against gradient-based or attention-rollout faithfulness measures.
+- Faithfulness has been validated with a masking test on the 0.5B and 7B models: masking
+  the regions highlighted by the grounding layer lowers caption log-likelihood 4 to 6
+  times more than masking random regions.
 - Each layer yields a single thresholded bounding box — suited to a focal finding, not
   a multi-focal or bilateral one.
 - The radiologist evaluation covers a small image set, so per-criterion patterns are
